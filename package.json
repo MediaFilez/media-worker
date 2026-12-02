@@ -33,7 +33,7 @@
     "dependencies": {
         "@aws-sdk/client-s3": "3.1140.0",
         "@ffprobe-installer/ffprobe": "2.1.2",
-        "archiver": "7.0.1",
+        "archiver": "8.0.0",
         "bullmq": "6.3.8",
         "dotenv": "17.4.2",
         "ffmpeg-static": "5.3.0",
@@ -45,7 +45,7 @@
         "zod": "4.6.7"
     },
     "devDependencies": {
-        "@types/archiver": "6.0.4",
+        "@types/archiver": "8.0.0",
         "@types/node": "24.13.6",
         "prettier": "3.9.9",
         "tsx": "4.23.15",

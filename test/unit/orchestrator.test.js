@@ -534,6 +534,67 @@ test("reports an upstream IP block without blaming missing cookies", async (t) =
     );
 });
 
+test("reports TikTok's regional restriction when no engine can retrieve the post", async (t) => {
+    const jobDir = await tempJob();
+    t.after(() => fs.rm(jobDir, { recursive: true, force: true }));
+    const url = "https://vt.tiktok.com/fixture/";
+    const restriction = {
+        "yt-dlp": "ERROR: [TikTok] 123: Video not available, status code 10231",
+        "gallery-dl": "[tiktok][error] Region locked - Try downloading with a VPN/proxy connection",
+    };
+
+    for (const [engine, detail] of Object.entries(restriction)) {
+        await t.test(engine, async () => {
+            const engines = new Map([
+                [
+                    engine,
+                    async () => {
+                        throw new DownloadMethodError(engine, detail);
+                    },
+                ],
+                [
+                    "page-metadata",
+                    async () => {
+                        throw new DownloadMethodError("page-metadata", "The page exposed no downloadable media metadata.");
+                    },
+                ],
+            ]);
+
+            await assert.rejects(downloadMedia(url, jobDir, { plan: [...engines.keys()], engines }), {
+                code: "DOWNLOAD_FAILED",
+                message: "TikTok restricts access to this post from the worker's region.",
+            });
+        });
+    }
+});
+
+test("keeps trying TikTok fallback engines after a regional restriction", async (t) => {
+    const jobDir = await tempJob();
+    t.after(() => fs.rm(jobDir, { recursive: true, force: true }));
+    const image = path.join(jobDir, "fixture.png");
+    await fs.writeFile(image, PNG);
+    const calls = [];
+    const engines = new Map([
+        [
+            "yt-dlp",
+            async () => {
+                calls.push("yt-dlp");
+                throw new DownloadMethodError("yt-dlp", "ERROR: [TikTok] 123: Video not available, status code 10231");
+            },
+        ],
+        ["page-metadata", fileEngine(image, "page-metadata", calls)],
+    ]);
+
+    const result = await downloadMedia("https://vt.tiktok.com/fixture/", jobDir, {
+        outputType: "auto",
+        plan: [...engines.keys()],
+        engines,
+    });
+
+    assert.deepEqual(calls, ["yt-dlp", "page-metadata"]);
+    assert.equal(result.method, "page-metadata");
+});
+
 test("does not report an Instagram session requirement for another platform's empty response", async (t) => {
     const jobDir = await tempJob();
     t.after(() => fs.rm(jobDir, { recursive: true, force: true }));

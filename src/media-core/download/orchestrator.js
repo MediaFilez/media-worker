@@ -72,6 +72,17 @@ function publicFailure(rawUrl, attempts, outputType) {
         return "Could not retrieve media from this source. Try another link or try again later.";
     }
 
+    if (
+        source.tiktok &&
+        attempts.some(
+            ({ engine, error }) =>
+                (engine === "yt-dlp" && /^ERROR: \[TikTok\] \d+: Video not available, status code 10231\b/i.test(error)) ||
+                (engine === "gallery-dl" && /^\[tiktok\]\[error\] Region locked\b/i.test(error)),
+        )
+    ) {
+        return "TikTok restricts access to this post from the worker's region.";
+    }
+
     if (/HTTP (?:Error )?403|forbidden|blocked this server's network address|your IP address is blocked/i.test(messages)) {
         return "This source blocked automated access from the worker's network address, and no enabled engine could extract its media. Try a direct media URL or another source.";
     }

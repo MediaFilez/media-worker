@@ -1,7 +1,8 @@
 FROM node:22-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build
 
 WORKDIR /app
-RUN apk add --no-cache python3 \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache python3 \
     && ln -s /usr/bin/python3 /usr/local/bin/python
 RUN corepack enable && corepack prepare pnpm@11.25.0 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -16,7 +17,8 @@ FROM node:22-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa53454994
 ARG GALLERY_DL_VERSION=1.32.17
 ARG YT_DLP_VERSION=2026.8.19
 
-RUN apk add --no-cache ca-certificates ffmpeg python3 py3-pip util-linux-misc \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates ffmpeg python3 'py3-pip>=26.1.2-r1' util-linux-misc \
     && python3 -m venv /opt/media-tools \
     && /opt/media-tools/bin/pip install --no-cache-dir \
         "gallery-dl==${GALLERY_DL_VERSION}" \
@@ -37,6 +39,8 @@ COPY --from=build /app/dist ./dist
 COPY scripts/healthcheck.mjs ./scripts/healthcheck.mjs
 
 RUN apk add --no-cache 'zlib>=1.4-r0' \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
     && mkdir -p /data/storage /data/temp \
     && chown -R node:node /data
 USER node
