@@ -23,6 +23,9 @@ RUN apk upgrade --no-cache \
     && /opt/media-tools/bin/pip install --no-cache-dir \
         "gallery-dl==${GALLERY_DL_VERSION}" \
         "yt-dlp[default,curl-cffi]==${YT_DLP_VERSION}" \
+    && /opt/media-tools/bin/pip check \
+    && /opt/media-tools/bin/pip uninstall -y pip \
+    && apk del py3-pip \
     && ln -s /opt/media-tools/bin/gallery-dl /usr/local/bin/gallery-dl \
     && ln -s /opt/media-tools/bin/yt-dlp /usr/local/bin/yt-dlp
 
