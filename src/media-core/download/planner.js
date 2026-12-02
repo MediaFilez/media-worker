@@ -93,6 +93,7 @@ export function classifySource(rawUrl) {
     return {
         direct: DIRECT_EXTENSIONS.has(extension),
         youtube: matchesHost(host, YOUTUBE_HOSTS),
+        tiktok: matchesHost(host, TIKTOK_HOSTS),
         instagram,
         instagramStory: instagram && /^\/(?:stories|s)(?:\/|$)/i.test(url.pathname),
         reddit: matchesHost(host, REDDIT_HOSTS),

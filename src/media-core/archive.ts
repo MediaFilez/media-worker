@@ -3,7 +3,7 @@ import fsPromises from "node:fs/promises";
 import path from "node:path";
 import { Transform } from "node:stream";
 import { finished, pipeline } from "node:stream/promises";
-import archiver from "archiver";
+import { ZipArchive } from "archiver";
 import type { MediaArtifact } from "./types.js";
 import { makeSafeFileName } from "./utils/files.js";
 import { userError } from "./utils/errors.js";
@@ -23,7 +23,7 @@ export async function createArchive(
 
     await fsPromises.mkdir(path.dirname(outputPath), { recursive: true });
 
-    const archive = archiver("zip", { zlib: { level: 6 } });
+    const archive = new ZipArchive({ zlib: { level: 6 } });
     const output = fs.createWriteStream(outputPath, { flags: "wx" });
     let created = false;
     output.once("open", () => {
